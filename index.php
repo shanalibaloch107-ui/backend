@@ -1,123 +1,8 @@
 <?php
-// index.php + backend.php combined
-// Shows test form on GET request
-// Handles PHPMailer form submission on POST request
 
-ini_set('display_errors', 0);
-error_reporting(E_ALL);
+
 date_default_timezone_set('Asia/Karachi');
 
-// ---------- SHOW TEST FORM ----------
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PHP Mail Test Form</title>
-
-<style>
-*{
-    box-sizing:border-box;
-}
-
-body{
-    margin:0;
-    padding:40px 15px;
-    font-family:Arial,Helvetica,sans-serif;
-    background:#f4f4f4;
-}
-
-.container{
-    max-width:500px;
-    margin:auto;
-    background:#fff;
-    padding:25px;
-    border-radius:12px;
-    box-shadow:0 5px 20px rgba(0,0,0,.08);
-}
-
-h2{
-    margin-top:0;
-    text-align:center;
-    color:#111;
-}
-
-input{
-    width:100%;
-    padding:14px;
-    margin-bottom:15px;
-    border:1px solid #dcdcdc;
-    border-radius:8px;
-    font-size:15px;
-    outline:none;
-}
-
-input:focus{
-    border-color:#1f6feb;
-}
-
-button{
-    width:100%;
-    border:none;
-    padding:14px;
-    border-radius:8px;
-    background:#1f6feb;
-    color:#fff;
-    font-size:16px;
-    cursor:pointer;
-    transition:.2s;
-}
-
-button:hover{
-    background:#1558c0;
-}
-</style>
-</head>
-<body>
-
-<div class="container">
-
-    <h2>PHP Mail Test Form</h2>
-
-    <form method="POST" action="">
-
-        <input
-            type="text"
-            name="first_name"
-            placeholder="First Name"
-            required
-        >
-
-        <input
-            type="text"
-            name="last_name"
-            placeholder="Last Name"
-            required
-        >
-
-        <input
-            type="hidden"
-            name="_subject"
-            value="Test Form Submission"
-        >
-
-        <button type="submit">
-            Submit
-        </button>
-
-    </form>
-
-</div>
-
-</body>
-</html>
-<?php
-exit;
-}
-
-// ---------- API RESPONSE ----------
 header('Content-Type: application/json; charset=UTF-8');
 
 // ---------- LOAD PHPMAILER ----------
@@ -153,6 +38,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     echo json_encode([
         'success' => true,
         'message' => 'Preflight OK'
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    exit;
+}
+
+// ---------- ONLY POST ----------
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+
+    http_response_code(405);
+
+    echo json_encode([
+        'success' => false,
+        'error' => 'Only POST method allowed'
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
     exit;
@@ -576,4 +474,5 @@ try {
         'detail' => $mail->ErrorInfo
     ]);
 }
+
 ?>
